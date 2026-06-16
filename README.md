@@ -16,26 +16,32 @@ We hypothesize that a political movement's commitment to democratic values—spe
 
 > **Important Caveat on Defensive Moderation:** This study explicitly differentiates between *ideological censorship* and *defensive moderation*. Due to heavy cyber-troll and state-sponsored bot operations targeting the Iranian diaspora space, actions like limiting comments to "Followers Only" are treated as security mitigations, whereas total comment shutdowns are weighed as structural rejections of public discourse.
 
----
-
+Markdown
 ## 🛠 Project Architecture & Workflow
 
-The pipeline is split into three main stages: Cloud-based scraping (via Apify), Local Data Processing & Time-Slicing (via Python/Pandas), and Quantitative Analytics.
+The pipeline is split into three main stages: high-engagement post collection, author profile extraction, and a Bayesian analysis to test for differences in comment-limiting behavior.
 
-[Instagram Data]
-          │
-          ▼   (Apify Hashtag Scraper)
-[Raw Chronological Data]
-          │
-          ▼   (Python Pandas Pipeline)
+[Hashtag Search] ──> [Top 2K Posts Per Tag] ──> [Extract Author Profiles] ──> [Bayesian Analysis]
+(#زن_زندگی_آزادی vs #جاویدشاه)              (Metadata & Restrictions)       (Uninformative Prior)
 
 
+### 1. High-Engagement Post Collection
+*   **Target Scope:** The pipeline fetches the top 2,000 most engaging, visible posts for both hashtags: `#زن_زندگی_آزادی` and `#جاویدشاه`.
+*   **Engine:** `apify/instagram-hashtag-scraper` (or equivalent high-performance actor).
+*   **Output:** A dataset containing post metrics, timestamps, and crucially, the unique user profiles (`username` / `userId`) of the authors behind these 4,000 highly visible posts.
 
+### 2. Author Profile Extraction & Feature Engineering
+*   **Engine:** The extracted author handles are passed directly into the `apify/instagram-profile-scraper` to collect detailed account-level configurations.
+*   **The Proxy Variable:** For each profile, we extract features related to speech boundaries. This includes looking at their default comment-restriction status (e.g., *Open to everyone*, *Limited to followers/mutuals*, or *Completely disabled*) to evaluate how they architect their digital spaces.
+*   **Categorization:** Authors are segmented into two branches based on the originating hashtag of their viral content, creating our two target comparison groups: **Branch Republican/Secular** and **Branch Monarchist**.
 
-│
-▼   (Top 2K Posts of each hashtags)
-[Comment Architecture & Engagement Analysis]
+### 3. Bayesian Inference & Hypothesis Testing
+To rigorously evaluate whether there is a meaningful difference in comment-limiting behaviors between the two branches, we implement a Bayesian framework rather than relying on traditional p-values.
 
+*   **The Prior Formulation:** We assume a strict position of neutrality. We use an **uninformative flat prior** (e.g., a $Beta(1,1)$ distribution for a binomial model), which states that *a priori*, there is absolutely no assumed difference in democratic openness or comment restriction rates between the two political groups. 
+*   **Likelihood Estimation:** We model the comment-limiting behavior of each group as a Bernoulli process, where the probability of a page restricting its comments is $\theta_{republican}$ and $\theta_{monarchist}$ respectively.
+*   **Posterior Updating:** By updating our flat priors with the scraped empirical data from the author profiles, we compute the full posterior distributions for both groups.
+*   **The Decision Metric:** We calculate the posterior probability distribution of the difference ($\delta = \theta_{republican} - \theta_{monarchist}$) to determine if the data forces a shift away from our neutral prior, defining the Probability of Direction and the Region of Practical Equivalence (ROPE).
 
 
 ### 1. Data Collection & Scraping (Apify Cloud)
